@@ -1,0 +1,26 @@
+name: Build FUCKDOG
+on: [push, workflow_dispatch]
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o fuckdog.zip
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.7' }
+      - run: gradle -p android assembleDebug
+      - uses: actions/upload-artifact@v4
+        with: { name: FUCKDOG-Android, path: android/app/build/outputs/apk/debug/app-debug.apk }
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: tar -xf fuckdog.zip
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install pywebview pyinstaller
+      - run: pyinstaller --onefile --noconsole --name FUCKDOG --add-data "windows/index.html;." windows/main.py
+      - uses: actions/upload-artifact@v4
+        with: { name: FUCKDOG-Windows, path: dist/FUCKDOG.exe }
